@@ -42,6 +42,10 @@ int main(int argc, char** argv) {
                 config.flush_interval = std::chrono::milliseconds(parse_number<std::uint32_t>(value));
             else throw std::invalid_argument("unknown option " + flag);
         }
+        // Without a pause the flusher thread would spin and keep a core busy.
+        if (config.flush_interval.count() == 0) {
+            throw std::invalid_argument("--flush-interval-ms must be at least 1");
+        }
     } catch (const std::exception& error) {
         std::cerr << error.what() << "\n" << kUsage;
         return 2;
