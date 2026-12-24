@@ -7,7 +7,7 @@
 ![C++23](https://img.shields.io/badge/C%2B%2B-23-00599C?logo=cplusplus&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 ![Tests](https://img.shields.io/badge/tests-GoogleTest-4285F4)
-[![CI](https://github.com/HP-69/StreamLog/actions/workflows/ci.yml/badge.svg)](https://github.com/HP-69/StreamLog/actions/workflows/ci.yml)
+[![CI](https://github.com/HP-69/OldLog/actions/workflows/ci.yml/badge.svg)](https://github.com/HP-69/OldLog/actions/workflows/ci.yml)
 ![Runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-none-2ea44f)
 
 [Quick start](#quick-start) · [Architecture](#architecture) · [Storage](#storage) · [Protocol](#protocol) · [Benchmarks](#benchmarks)
