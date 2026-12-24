@@ -105,16 +105,17 @@ int main(int argc, char** argv) {
     std::uint16_t port = 9092;
     std::vector<std::string> args(argv + 1, argv + argc);
 
-    if (!args.empty() && (args[0] == "--help" || args[0] == "-h")) {
-        std::cout << kUsage;
-        return 0;
-    }
-
     try {
-        while (args.size() >= 2 && args[0].starts_with("--")) {
-            if (args[0] == "--host") host = args[1];
-            else if (args[0] == "--port") port = parse_number<std::uint16_t>(args[1]);
-            else throw UsageError("unknown option " + args[0]);
+        while (!args.empty() && args[0].starts_with("-")) {
+            const std::string flag = args[0];
+            if (flag == "--help" || flag == "-h") {
+                std::cout << kUsage;
+                return 0;
+            }
+            if (flag != "--host" && flag != "--port") throw UsageError("unknown option " + flag);
+            if (args.size() == 1) throw UsageError(flag + " needs a value");
+            if (flag == "--host") host = args[1];
+            else port = parse_number<std::uint16_t>(args[1]);
             args.erase(args.begin(), args.begin() + 2);
         }
         if (args.empty()) throw UsageError("missing command");
