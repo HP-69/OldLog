@@ -19,6 +19,11 @@ using Clock = std::chrono::steady_clock;
 
 namespace {
 
+constexpr const char* kUsage =
+    "usage: streamlog-bench [--host 127.0.0.1] [--port 9092]\n"
+    "                       [--messages 100000] [--size 100]\n"
+    "       --local   start a temporary broker instead of connecting to one\n";
+
 // A broker inside this process, with its data in a temporary directory. The
 // benchmark still talks to it over TCP.
 class LocalBroker {
@@ -91,6 +96,10 @@ int main(int argc, char** argv) {
     try {
         for (int i = 1; i < argc; ++i) {
             const std::string flag = argv[i];
+            if (flag == "--help" || flag == "-h") {
+                std::cout << kUsage;
+                return 0;
+            }
             if (flag == "--local") {
                 local = true;
                 continue;
@@ -105,10 +114,7 @@ int main(int argc, char** argv) {
         }
         if (messages == 0) throw std::invalid_argument("--messages must be at least 1");
     } catch (const std::exception& error) {
-        std::cerr << error.what() << "\n"
-                  << "usage: streamlog-bench [--host 127.0.0.1] [--port 9092]\n"
-                     "                       [--messages 100000] [--size 100]\n"
-                     "       --local   start a temporary broker instead of connecting to one\n";
+        std::cerr << error.what() << "\n" << kUsage;
         return 2;
     }
 
