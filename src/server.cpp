@@ -5,10 +5,19 @@
 #include <optional>
 #include <stdexcept>
 #include <system_error>
+#include <utility>
 
 #include "streamlog/bytes.hpp"
 
 namespace streamlog {
+namespace {
+
+// Called before a request is carried out, so a malformed one has no effect.
+void expect_end(const ByteReader& in) {
+    if (!in.empty()) throw BrokerError(Status::BadRequest, "request is too long");
+}
+
+}  // namespace
 
 Server::Server(Broker& broker, const std::string& host, std::uint16_t port)
     : broker_(broker), listener_(Socket::listen(host, port)), port_(listener_.local_port()) {
@@ -87,13 +96,16 @@ std::string Server::handle(const Frame& request) {
         case Opcode::CreateTopic: {
             const auto topic = in.get_string();
             const auto partitions = in.get<std::uint32_t>();
+            expect_end(in);
             broker_.create_topic(topic, partitions);
             break;
         }
         case Opcode::Produce: {
             const auto topic = in.get_string();
             const auto partition = in.get<std::uint32_t>();
-            out.put(broker_.produce(topic, partition, in.get_blob()));
+            auto message = in.get_blob();
+            expect_end(in);
+            out.put(broker_.produce(topic, partition, std::move(message)));
             break;
         }
         case Opcode::Fetch: {
@@ -101,6 +113,7 @@ std::string Server::handle(const Frame& request) {
             const auto partition = in.get<std::uint32_t>();
             const auto offset = in.get<std::uint64_t>();
             const auto max_records = in.get<std::uint32_t>();
+            expect_end(in);
             const FetchResult result = broker_.fetch(topic, partition, offset, max_records);
 
             out.put(result.end_offset);
@@ -114,11 +127,14 @@ std::string Server::handle(const Frame& request) {
         }
         case Opcode::CommitOffset: {
             OffsetKey key{in.get_string(), in.get_string(), in.get<std::uint32_t>()};
-            broker_.commit_offset(key, in.get<std::uint64_t>());
+            const auto offset = in.get<std::uint64_t>();
+            expect_end(in);
+            broker_.commit_offset(key, offset);
             break;
         }
         case Opcode::FetchOffset: {
             OffsetKey key{in.get_string(), in.get_string(), in.get<std::uint32_t>()};
+            expect_end(in);
             const auto offset = broker_.committed_offset(key);
             out.put(static_cast<std::uint8_t>(offset.has_value()));
             out.put(offset.value_or(0));
