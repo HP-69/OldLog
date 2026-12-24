@@ -31,6 +31,10 @@ int main(int argc, char** argv) {
     try {
         for (int i = 1; i < argc; i += 2) {
             const std::string flag = argv[i];
+            if (flag == "--help" || flag == "-h") {
+                std::cout << kUsage;
+                return 0;
+            }
             if (i + 1 == argc) throw std::invalid_argument(flag + " needs a value");
             const std::string value = argv[i + 1];
             if (flag == "--host") host = value;
