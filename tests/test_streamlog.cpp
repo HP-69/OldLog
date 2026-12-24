@@ -508,6 +508,20 @@ TEST_F(ServerTest, LargestPayloadRoundTrips) {
     EXPECT_EQ(client.fetch("orders", 0, 0, 10).records.at(0).payload, payload);
 }
 
+TEST_F(ServerTest, TrailingBytesAreRejectedWithoutSideEffects) {
+    connect().create_topic("orders", 1);
+    ByteWriter request;
+    request.put_string("orders");
+    request.put(std::uint32_t{0});
+    request.put_blob("message");
+    request.put_raw("extra");
+
+    Socket socket = Socket::connect("127.0.0.1", server_->port());
+    send_frame(socket, static_cast<std::uint8_t>(Opcode::Produce), request.data());
+    EXPECT_EQ(static_cast<Status>(receive_frame(socket).value().type), Status::BadRequest);
+    EXPECT_EQ(broker_->fetch("orders", 0, 0, 1).end_offset, 0u);
+}
+
 TEST_F(ServerTest, ServesManyClientsAtOnce) {
     connect().create_topic("orders", 2);
     std::vector<std::thread> threads;
