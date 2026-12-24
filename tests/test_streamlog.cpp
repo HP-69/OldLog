@@ -531,6 +531,19 @@ TEST_F(ServerTest, ErrorsKeepTheConnectionUsable) {
     EXPECT_EQ(client.produce("orders", 0, "still works"), 0u);
 }
 
+TEST_F(ServerTest, MalformedRequestsGetAnErrorResponse) {
+    Socket socket = Socket::connect("127.0.0.1", server_->port());
+    auto status_for = [&](std::uint8_t opcode, std::string_view payload) {
+        send_frame(socket, opcode, payload);
+        return static_cast<Status>(receive_frame(socket).value().type);
+    };
+    EXPECT_EQ(status_for(0, ""), Status::BadRequest);  // unknown opcode
+    EXPECT_EQ(status_for(200, ""), Status::BadRequest);
+    for (std::uint8_t opcode = 1; opcode <= 5; ++opcode) {
+        EXPECT_EQ(status_for(opcode, ""), Status::BadRequest) << "opcode " << int{opcode};
+    }
+}
+
 TEST_F(ServerTest, LargestPayloadRoundTrips) {
     Client client = connect();
     client.create_topic("orders", 1);
