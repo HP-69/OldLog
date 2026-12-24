@@ -105,6 +105,11 @@ int main(int argc, char** argv) {
     std::uint16_t port = 9092;
     std::vector<std::string> args(argv + 1, argv + argc);
 
+    if (!args.empty() && (args[0] == "--help" || args[0] == "-h")) {
+        std::cout << kUsage;
+        return 0;
+    }
+
     try {
         while (args.size() >= 2 && args[0].starts_with("--")) {
             if (args[0] == "--host") host = args[1];
