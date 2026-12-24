@@ -522,6 +522,19 @@ TEST_F(ServerTest, ServesManyClientsAtOnce) {
     EXPECT_EQ(broker_->fetch("orders", 1, 0, 1).end_offset, 800u);
 }
 
+TEST_F(ServerTest, InvalidFrameLengthOnlyDropsThatClient) {
+    Client healthy = connect();
+    healthy.create_topic("orders", 1);
+    for (const std::uint32_t length : {std::uint32_t{0}, UINT32_MAX}) {
+        Socket socket = Socket::connect("127.0.0.1", server_->port());
+        ByteWriter prefix;
+        prefix.put(length);
+        socket.send_all(prefix.data());
+        EXPECT_FALSE(receive_frame(socket).has_value()) << "length " << length;
+    }
+    EXPECT_EQ(healthy.produce("orders", 0, "still works"), 0u);
+}
+
 TEST_F(ServerTest, ShutdownDisconnectsIdleClients) {
     Client client = connect();
     client.create_topic("orders", 1);
