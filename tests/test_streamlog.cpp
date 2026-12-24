@@ -8,6 +8,7 @@
 #include <thread>
 #include <vector>
 
+#include "streamlog/args.hpp"
 #include "streamlog/broker.hpp"
 #include "streamlog/bytes.hpp"
 #include "streamlog/client.hpp"
@@ -99,6 +100,20 @@ TEST(Bytes, IntegersAreBigEndian) {
 TEST(Bytes, ReadingPastTheEndThrows) {
     ByteReader reader("abc");
     EXPECT_THROW(reader.get<std::uint32_t>(), std::out_of_range);
+}
+
+// --- Command-line numbers ----------------------------------------------------
+
+TEST(Args, ParsesTheFullRangeOfTheType) {
+    EXPECT_EQ(parse_number<std::uint16_t>("0"), 0);
+    EXPECT_EQ(parse_number<std::uint16_t>("65535"), 65535);
+    EXPECT_EQ(parse_number<std::uint64_t>("18446744073709551615"), UINT64_MAX);
+}
+
+TEST(Args, RejectsAnythingThatIsNotAWholeNumberInRange) {
+    for (const char* text : {"", "abc", "12abc", " 12", "12 ", "-1", "+1", "1.5", "65536"}) {
+        EXPECT_THROW(parse_number<std::uint16_t>(text), std::invalid_argument) << text;
+    }
 }
 
 // --- File helpers ------------------------------------------------------------
