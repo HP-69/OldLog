@@ -65,7 +65,11 @@ void consume(Client& client, const std::vector<std::string>& args) {
         }
         if (++i == args.size()) throw UsageError(flag + " needs a value");
         if (flag == "--from") from = parse_number<std::uint64_t>(args[i]);
-        else if (flag == "--group") group = args[i];
+        else if (flag == "--group") {
+            // An empty name would silently read without committing anything.
+            if (args[i].empty()) throw UsageError("--group must not be empty");
+            group = args[i];
+        }
         else if (flag == "--max") remaining = parse_number<std::uint64_t>(args[i]);
         else throw UsageError("unknown option " + flag);
     }
