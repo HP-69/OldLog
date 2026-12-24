@@ -305,8 +305,9 @@ real sockets. The recovery test cuts the last record at every possible byte.
 .\build.bat test
 ```
 
-Every push is tested on Windows and Linux. On Linux and macOS the tests can also run with a sanitizer, for
-example `make test SANITIZE=thread`.
+Every pull request and every push to `main` is tested on Windows and Linux. CI also runs the tests with the
+address, undefined behavior and thread sanitizers. To do the same locally on Linux or macOS, run for example
+`make test SANITIZE=thread`.
 
 ## Limitations
 
