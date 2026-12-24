@@ -298,7 +298,7 @@ How to read these numbers:
 
 ## Tests
 
-The 38 tests cover append and fetch, segment rolling, index rebuild, offset persistence, and the server over
+The tests cover append and fetch, segment rolling, index rebuild, offset persistence, and the server over
 real sockets. The recovery test cuts the last record at every possible byte.
 
 ```bat
