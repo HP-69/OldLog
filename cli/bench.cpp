@@ -104,6 +104,9 @@ int main(int argc, char** argv) {
             else throw std::invalid_argument("unknown option " + flag);
         }
         if (messages == 0) throw std::invalid_argument("--messages must be at least 1");
+        if (size > kMaxPayloadSize) {
+            throw std::invalid_argument("--size must be at most " + std::to_string(kMaxPayloadSize));
+        }
     } catch (const std::exception& error) {
         std::cerr << error.what() << "\n"
                   << "usage: streamlog-bench [--host 127.0.0.1] [--port 9092]\n"
