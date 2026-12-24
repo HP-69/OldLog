@@ -392,6 +392,22 @@ TEST_F(OffsetStoreTest, CorruptFileIsRejected) {
     EXPECT_THROW(OffsetStore(dir_ / "offsets.dat"), std::runtime_error);
 }
 
+TEST_F(OffsetStoreTest, AnyFlippedByteIsDetected) {
+    const fs::path path = dir_ / "offsets.dat";
+    {
+        OffsetStore store(path);
+        store.commit({"billing", "orders", 0}, 42);
+        store.flush();
+    }
+    const std::string good = File(path, File::Mode::Read).read_at(fs::file_size(path), 0);
+    for (std::size_t i = 0; i < good.size(); ++i) {
+        std::string bad = good;
+        bad[i] ^= 0x01;
+        write_file_atomically(path, bad);
+        EXPECT_THROW(OffsetStore{path}, std::runtime_error) << "byte " << i;
+    }
+}
+
 // --- Broker ------------------------------------------------------------------
 
 using BrokerTest = TempDirTest;
